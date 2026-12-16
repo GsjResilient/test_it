@@ -38,14 +38,14 @@ cd experiment
 
 ## 统计实验结果
 
-在 `experiment/` 下用 Python 3.8 或更新版本执行以下命令。
+`cal.py` 支持 Python 2.7 和 Python 3.8，使用的模块均来自 Python 标准库。在 `experiment/` 下选择本机的解释器运行。
 
 ```bash
-python3 cal.py results/kissat
-python3 cal.py results/pSAT-ATPG
+python2.7 cal.py results/kissat
+python3.8 cal.py results/kissat
 ```
 
-表格每个实例一行，包含求解结论、PAR-2、峰值 RSS（MiB）、决策、冲突、传播和重启次数。最后一行 `Average` 按列对已有数值取平均。日志缺少的指标显示为 `N/A`。
+将 `results/kissat` 换成 `results/pSAT-ATPG` 即可统计 pSAT-ATPG。表格每个实例一行，包含求解结论、PAR-2、峰值 RSS（MiB）、决策、冲突、传播和重启次数。最后一行 `Average` 按列对已有数值取平均。日志缺少的指标显示为 `N/A`。
 
 PAR-2 的默认计分时限为 5000 秒。实例在时限内得到 SAT 或 UNSAT 时，分数为实际耗时。超过时限或日志没有求解结论时，分数为两倍时限。下面用 `--timeout` 将计分时限设为 60 秒。
 
