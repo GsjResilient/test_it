@@ -56,4 +56,13 @@ python3 cal.py results/pSAT-ATPG --timeout 60
 
 `--timeout` 用于读取日志后的计分。`run.sh` 会等待求解器退出，统计样本来自结果目录中已有的 `.log` 文件。两组结果对比时，请使用同一个计分时限。
 
-`cal.py` 会读取与日志同目录、同名的 `.time` 文件，例如 `Break_12_50.xml.time`。其中的 macOS `/usr/bin/time -l` 数据可提供系统测得的峰值 RSS 和实际耗时。
+两个求解器都会将搜索计数和峰值 RSS 写入日志。单独运行 Kissat 时，可以用 `./kissat -s data/Break_12_50.xml.cnf` 查看完整统计。`cal.py` 可以读取求解器以字节输出的 `c maximum-resident-set-size: ... bytes`，也可以读取同一轮实验的系统资源报告。系统报告可以写进 `.log`，或者保存为同目录、同名的 `.time` 文件，例如 `Break_12_50.xml.time`。
+
+如果安装了 GNU `time`，可以用下面的命令单独测量耗时和峰值 RSS。把命令里的程序、参数和日志路径换成对应求解器即可。`cal.py` 会将 GNU `time -v` 报告中的峰值 RSS 从 KiB 换算为 MiB。
+
+```bash
+mkdir -p results/pSAT-ATPG
+LC_ALL=C /usr/bin/time -v ./pSAT-ATPG --threads=1 data/Break_12_50.xml.cnf \
+  > results/pSAT-ATPG/Break_12_50.xml.log 2>&1
+python3 cal.py results/pSAT-ATPG
+```

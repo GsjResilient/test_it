@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Summarize solver logs and optional macOS time reports in a result directory."""
+"""Summarize solver logs and optional system time reports in a result directory."""
 
 from __future__ import division, print_function
 
@@ -24,14 +24,29 @@ KISSAT_RSS_BUG_COMMIT = "8af8e56f174b778aef3aa45af9f739b2a5f492c2"
 DECIMAL = r"[0-9]+(?:\.[0-9]+)?"
 INTEGER = r"[0-9]+(?:,[0-9]{3})*"
 
+
+def clock_seconds(value):
+    seconds = 0.0
+    for part in value.split(":"):
+        seconds = seconds * 60 + float(part)
+    return seconds
+
+
+def kib_to_bytes(value):
+    return int(value) * 1024
+
+
 STATUS_LINE = re.compile(r"^s\s+(\S+)$")
 COUNT_LINE = re.compile(r"^c (%s):\s*(%s)(?:\s|$)" % ("|".join(COUNT_METRICS), INTEGER))
 MEASUREMENT_LINES = (
     ("wall", re.compile(r"^c Wall time:\s*(%s)\s+s$" % DECIMAL), float),
     ("kissat_rss", re.compile(r"^c maximum-resident-set-size:\s*(%s)\s+bytes\b" % INTEGER), int),
     ("system_rss", re.compile(r"^(%s)\s+maximum resident set size$" % INTEGER), int),
+    ("system_rss", re.compile(r"^Maximum resident set size \(kbytes\):\s*(%s)$" % INTEGER), kib_to_bytes),
     ("system_time", re.compile(r"^(%s)\s+real(?:\s|$)" % DECIMAL), float),
     ("system_time", re.compile(r"^real\s+(%s)$" % DECIMAL), float),
+    ("system_time", re.compile(r"^Elapsed \(wall clock\) time \(h:mm:ss or m:ss\):\s*"
+                               r"((?:[0-9]+:){1,2}%s)$" % DECIMAL), clock_seconds),
 )
 
 
@@ -41,7 +56,7 @@ def read_result(log, timeout):
     status = "N/A"
     darwin_build = affected_commit = False
 
-    # A same-stem .time file can hold /usr/bin/time -l output kept off stdout.
+    # A same-stem .time file can hold system timing output kept off stdout.
     sources = [log]
     time_report = os.path.splitext(log)[0] + ".time"
     if os.path.isfile(time_report):
