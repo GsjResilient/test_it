@@ -1,6 +1,6 @@
 # SAT 求解器实验
 
-`run.sh` 在同一组 DIMACS CNF 实例上运行 Kissat 和 pSAT-ATPG。`cal.py` 读取日志并输出逐实例统计和平均值。
+`run.sh` 在同一组 DIMACS CNF 实例上运行 Kissat、pSAT-ATPG 或两者。`cal.py` 读取日志并输出逐实例统计和平均值。
 
 ```text
 experiment/
@@ -23,9 +23,18 @@ cd experiment
 ./run.sh
 ```
 
-脚本遍历 `data/` 直属的 `.cnf` 文件。每个实例先交给 Kissat，再交给单线程 pSAT-ATPG。每次运行记录命令、求解器输出、实际耗时和退出码。脚本核对两边的 SAT 或 UNSAT 结论，遇到无效结果或结论不一致时会报错退出。
+脚本遍历 `data/` 直属的 `.cnf` 文件。默认模式下，每个实例先交给 Kissat，再交给单线程 pSAT-ATPG，脚本会核对两边的 SAT 或 UNSAT 结论。
 
-例如，`data/Break_12_50.xml.cnf` 的日志分别写到 `results/kissat/Break_12_50.xml.log` 和 `results/pSAT-ATPG/Break_12_50.xml.log`。再次运行时，每份日志通过检查后会覆盖对应的同名文件。
+| 命令 | 行为 |
+|---|---|
+| `./run.sh both` | 与 `./run.sh` 相同，运行两个求解器并核对结论 |
+| `./run.sh kissat` | 只运行 Kissat，日志写到 `results/kissat/` |
+| `./run.sh pSAT-ATPG` | 只运行单线程 pSAT-ATPG，日志写到 `results/pSAT-ATPG/` |
+| `./run.sh --help` | 显示用法 |
+
+每次运行记录命令、求解器输出、实际耗时和退出码。遇到无效结果，或双求解器模式下结论不一致，脚本会报错退出。
+
+例如，`data/Break_12_50.xml.cnf` 的日志分别写到 `results/kissat/Break_12_50.xml.log` 和 `results/pSAT-ATPG/Break_12_50.xml.log`。每次启动求解器时，脚本会清空对应的同名日志，并直接写入本次输出。求解失败或运行中断时，日志会保留本次已写入的内容。
 
 ## 统计实验结果
 
